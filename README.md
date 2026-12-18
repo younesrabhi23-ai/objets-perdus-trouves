@@ -13,7 +13,7 @@ dotnet build
 dotnet run
 ```
 
-Avant la fusion de la branche, exécuter `git switch codex/integration-scenarios` après le changement de dossier et avant la compilation.
+Le clonage ouvre la branche `main`. Pour lancer le parcours étudiant et agent, exécuter `dotnet run -- --campus` depuis le dossier du projet.
 
 | Commande | Résultat attendu |
 | --- | --- |
