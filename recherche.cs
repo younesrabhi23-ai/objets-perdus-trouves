@@ -74,6 +74,10 @@ namespace ObjetsPerdusTrouves
     {
         private readonly List<Objet> _objets;
 
+        public string[] Categories() => _objets.Select(o => o.Categorie)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(c => c).ToArray();
+
         public ControleurRecherche(List<Objet> objets)
         {
             _objets = objets ?? new List<Objet>();
@@ -138,8 +142,22 @@ namespace ObjetsPerdusTrouves
             Console.Write("Entrez un mot-clé : ");
             string motCle = Console.ReadLine();
 
-            Console.Write("Entrez une catégorie (optionnel, Entrée pour ignorer) : ");
-            string categorie = Console.ReadLine();
+            // OTP-25 à OTP-27 : les choix proviennent des objets disponibles.
+            var categories = _controleur.Categories();
+            Console.WriteLine("0. Toutes les catégories");
+            for (int i = 0; i < categories.Length; i++)
+                Console.WriteLine($"{i + 1}. {categories[i]}");
+            Console.Write("Catégorie (numéro, nom ou Entrée pour toutes) > ");
+            string categorie = Console.ReadLine()?.Trim();
+            if (int.TryParse(categorie, out int choix))
+            {
+                if (choix < 0 || choix > categories.Length)
+                {
+                    Console.WriteLine("Catégorie invalide.");
+                    return;
+                }
+                categorie = choix == 0 ? null : categories[choix - 1];
+            }
 
             List<Objet> resultats = _controleur.Rechercher(motCle, categorie);
 

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr-CA">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retrouve • Objets du campus</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182f3b;background:#faf9f6;font:16px/1.5 system-ui}
+header,nav,.bar,.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{background:white;padding:18px 6%;justify-content:space-between;border-bottom:1px solid #deded9}
+strong{font-size:24px;letter-spacing:-1px}strong span{background:#ffd467;border-radius:12px;padding:2px 9px}
+button,input,select,textarea{font:inherit;color:inherit;padding:12px 16px;border:1px solid #d6dcdb;border-radius:12px;background:white;max-width:100%}
+button{font-weight:600;cursor:pointer}button:hover,button[aria-pressed=true]{background:#d3eee4}
+nav button{background:none;border:0;font-size:15px}.primary,.primary:hover{background:#145e50;color:white}
+main{max-width:1170px;margin:auto;padding:46px 5%}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-2px;margin:10px 0}
+p{color:#506573;margin:6px 0 20px}small{font-weight:700;color:#156454;letter-spacing:1px}
+.bar{margin:32px 0}.bar input{flex:1;min-width:180px}.line{justify-content:space-between}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:22px}
+.card{text-align:left;padding:0;overflow:hidden;border:1px solid #dbe0dd;border-radius:20px;max-width:440px;width:100%}
+.art{position:relative;display:grid;place-items:center;height:200px}.art svg,.art img{width:100%;height:100%;max-height:200px;object-fit:contain}
+.tag{position:absolute;top:14px;left:14px;font-size:13px;background:white;padding:5px 12px;border-radius:24px}
+.info{display:block;padding:18px 21px;font-size:20px}.meta{display:block;color:#526772;font-weight:400;font-size:14px;margin-top:6px}
+dialog{width:min(540px,94vw);border:0;border-radius:24px;padding:26px;color:inherit}dialog::backdrop{background:#102a3b80}
+dialog h2{margin:0}form{display:grid;gap:12px;margin-top:14px}label{font-size:14px;font-weight:600}form :is(input,select,textarea){display:block;width:100%;margin-top:3px;font-weight:400}
+footer{padding:22px 0;color:#637378;font-size:14px}#message{color:#145e50}
+@media(max-width:650px){nav{order:3;gap:0}nav button{padding:9px}header{gap:10px}.bar>*{width:100%}main{padding-top:26px}}
+</style>
+<header><strong><span>⌖</span> Retrouve</strong>
+<nav><button id="all" aria-pressed="true">Explorer</button><button id="mine" aria-pressed="false">Mes suggestions</button></nav>
+<button class="primary" id="add">＋ Déclarer</button></header>
+<main>
+<small>CAMPUS &nbsp; / &nbsp; OBJETS PERDUS ET TROUVÉS</small>
+<h1 id="title">À la recherche d’un objet ?</h1>
+<p id="intro">Parcourez les annonces du campus ou déclarez une perte ou une découverte.</p>
+<div class="bar"><input type="search" id="q" placeholder="Rechercher un sac, des clés…" aria-label="Rechercher">
+<select id="cat" aria-label="Catégorie"><option value="">Toutes les catégories</option></select>
+<select id="kind" aria-label="Type"><option value="">Tous les objets</option><option>Trouvé</option><option>Perdu</option></select></div>
+<div role="status" id="message"></div><h2 id="count"></h2><div id="grid"></div>
+<footer>Maquette interactive · Données fictives · Les ajouts disparaissent au rechargement.</footer>
+</main>
+<dialog id="modal"><div class="line"><h2 id="heading"></h2><button id="close" aria-label="Fermer">×</button></div>
+<section id="details"></section>
+<form id="form">
+<label>Je déclare un objet<select name="type"><option>Perdu</option><option>Trouvé</option></select></label>
+<label>Titre<input name="titre" required maxlength="60" pattern=".*\S.*"></label>
+<label>Catégorie<select name="categorie" id="choice" required></select></label>
+<label>Description<textarea name="desc" required maxlength="350"></textarea></label>
+<label>Lieu<input name="lieu" required maxlength="80" pattern=".*\S.*"></label>
+<label>Date<input name="date" type="date" required></label>
+<label>Photo facultative<input name="photo" type="file" accept="image/jpeg,image/png"></label>
+<button class="primary">Enregistrer la déclaration</button></form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+const categories=['Sacs','Clés','Électronique','Vêtements','Documents','Autre'];
+for(const c of categories) for(const id of ['cat','choice']) $(id).add(new Option(c,c));
+const items=[
+ ['Sac à dos bleu','Sacs','Bibliothèque','Trouvé','Sac bleu avec une poche avant.','2026-10-10'],
+ ['Trousseau de clés','Clés','Pavillon A','Trouvé','Deux clés et un porte-clés vert.','2026-10-09'],
+ ['Casque audio','Électronique','Cafétéria','Perdu','Casque avec coussinets noirs.','2026-10-08'],
+ ['Sac bleu','Sacs','Bibliothèque','Perdu','Sac bleu avec une poche avant.','2026-10-09']
+].map(([titre,categorie,lieu,type,desc,date],i)=>({titre,categorie,lieu,type,desc,date,moi:i===3}));
+const dessins=[
+ '<path d="M83 53V39Q100 18 117 39V53" fill="none"/><rect x="48" y="46" width="104" height="130" rx="35" fill="#4988cc"/><rect x="60" y="106" width="80" height="56" rx="15" fill="#87bef3"/><path d="M64 123H136M120 123v11"/><rect x="90" y="68" width="20" height="17" rx="3" fill="#ffd077"/>',
+ '<circle cx="100" cy="61" r="34" fill="none"/><g transform="rotate(26 86 90)" fill="#ffc85b"><path d="M75 97v75h25v-14h-10v-11h10V97"/><circle cx="87" cy="91" r="22"/><circle cx="87" cy="84" r="6" fill="white"/></g><rect x="117" y="77" width="40" height="79" rx="12" fill="#47af92" transform="rotate(-24 137 116)"/>',
+ '<path d="M40 119V96a60 60 0 0 1 120 0v23" fill="none" stroke-width="14"/><rect x="31" y="96" width="43" height="71" rx="18" fill="#69718f"/><rect x="126" y="96" width="43" height="71" rx="18" fill="#69718f"/><path d="M61 101v61M139 101v61"/>',
+ '<path d="M45 57H155V167H45Z" fill="#fff"/><path d="M70 90h60M70 111h60M70 132h30"/>'
+];
+function texte(parent,tag,value,cls=''){
+ const el=document.createElement(tag);el.className=cls;el.textContent=value;parent.append(el);return el;
+}
+function illustration(parent,item){
+ const i=Math.min(3,categories.indexOf(item.categorie));
+ const art=texte(parent,'span','','art');art.style.background=['#dbeafb','#f9e6c6','#e9e3f6','#d3eee4'][i];
+ if(item.photo){const img=new Image();img.src=item.photo;img.alt=item.titre;art.append(img)}
+ else art.innerHTML='<svg viewBox="0 0 200 200" aria-hidden="true"><g stroke="#213749" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">'+dessins[i]+'</g></svg>';
+ texte(art,'span',item.type,'tag');
+}
+let perso=false;
+function consulter(item){
+ $('heading').textContent=item.titre;$('form').style.display='none';
+ const d=$('details');d.replaceChildren();illustration(d,item);
+ texte(d,'h3',item.categorie+' · '+item.lieu);texte(d,'p',item.date);texte(d,'p',item.desc);
+ if(item.type==='Trouvé'){
+  const b=texte(d,'button','Réclamer cet objet','primary');
+  b.onclick=()=>{b.remove();texte(d,'label','Preuve de propriété').append(document.createElement('textarea'));
+   const send=texte(d,'button','Envoyer la demande');send.onclick=()=>{
+    if(d.querySelector('textarea').value.trim()){send.disabled=true;send.textContent='Demande simulée · En attente'}
+    else d.querySelector('textarea').focus();
+   }};
+ }
+ $('modal').showModal();
+}
+function afficher(){
+ const mots=$('q').value.trim().toLowerCase();
+ const resultats=items.filter(o=>(!perso||o.type==='Trouvé'&&items.some(p=>p.moi&&p.type==='Perdu'&&p.categorie===o.categorie&&p.desc.trim().toLowerCase()===o.desc.trim().toLowerCase()))&&
+ (!$('cat').value||o.categorie===$('cat').value)&&(!$('kind').value||o.type===$('kind').value)&&
+ (o.titre+' '+o.desc).toLowerCase().includes(mots));
+ $('count').textContent=resultats.length?resultats.length+' annonce'+(resultats.length>1?'s':''):'Aucun objet trouvé';
+ $('grid').replaceChildren();
+ for(const o of resultats){
+  const b=texte($('grid'),'button','','card');illustration(b,o);
+  const info=texte(b,'span',o.titre,'info');texte(info,'span',o.lieu+' · '+o.date,'meta');b.onclick=()=>consulter(o);
+ }
+}
+function page(mine){
+ perso=mine;for(const id of ['cat','kind','q'])$(id).value='';
+ $('message').textContent='';$('mine').setAttribute('aria-pressed',mine);$('all').setAttribute('aria-pressed',!mine);
+ $('title').textContent=mine?'Mes suggestions':'À la recherche d’un objet ?';
+ $('intro').textContent=mine?'Objets trouvés ayant la même catégorie et la même description que vos pertes dans cette maquette.':'Parcourez les annonces du campus ou déclarez une perte ou une découverte.';
+ afficher();
+}
+$('mine').onclick=()=>page(true);$('all').onclick=()=>page(false);
+for(const id of ['cat','kind','q'])$(id).oninput=afficher;
+$('close').onclick=()=>$('modal').close();
+$('add').onclick=()=>{
+ $('heading').textContent='Déclarer un objet';$('details').replaceChildren();$('form').reset();$('form').style.display='grid';
+ $('form').elements.date.max=new Date().toLocaleDateString('sv-SE');$('modal').showModal();
+};
+$('form').onsubmit=e=>{
+ e.preventDefault();const data=Object.fromEntries(new FormData(e.target));
+ if(!data.desc.trim()){e.target.elements.desc.focus();return}
+ if(data.photo.size>5242880||data.photo.size&&!['image/png','image/jpeg'].includes(data.photo.type)){alert('Sélectionnez une photo PNG ou JPG de 5 Mio maximum.');return}
+ data.photo=data.photo.size?URL.createObjectURL(data.photo):null;
+ items.unshift({...data,moi:true});$('modal').close();page(false);$('message').textContent='Déclaration enregistrée dans la maquette.';
+};
+afficher();
+</script>
+</html>

@@ -13,9 +13,9 @@ internal class Program
         var objets = new List<Objet>
         {
             new ObjetPerdu { IdObjet = 1, CourrielProprietaire = "etudiant@example.invalid",
-                Titre = "Sac bleu", Description = "Sac à dos", Categorie = "Sacs",
+                Titre = "Sac bleu", Description = "Sac bleu poche", Categorie = "Sacs",
                 Lieu = "Bibliothèque", Date = new DateTime(2026, 10, 9) },
-            new ObjetTrouve { IdObjet = 2, Titre = "Sac bleu", Description = "Avec une poche",
+            new ObjetTrouve { IdObjet = 2, Titre = "Sac bleu", Description = "Sac bleu poche",
                 Categorie = "Sacs", Lieu = "Bibliothèque", Date = new DateTime(2026, 10, 10) },
             new ObjetTrouve { IdObjet = 3, Titre = "Clé", Description = "Clé de vélo",
                 Categorie = "Clés", Lieu = "Entrée", Date = new DateTime(2026, 10, 10) }
@@ -33,6 +33,9 @@ internal class Program
         tableau.LancerAnalyse(2);
         Console.WriteLine("Analyse de la clé (objet trouvé #3)");
         tableau.LancerAnalyse(3);
+        Console.WriteLine("Mes suggestions");
+        foreach (var suggestion in service.SuggestionsPour("etudiant@example.invalid"))
+            Console.WriteLine(objets.Single(o => o.IdObjet == suggestion.IdTrouve).ObtenirResume());
     }
 }
 

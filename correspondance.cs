@@ -78,10 +78,37 @@ public class ServiceCorrespondance
         static bool MemeTexte(string a, string b) =>
             !string.IsNullOrWhiteSpace(a) && string.Equals(a.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 
-        int score = MemeTexte(perdu.Titre, trouve.Titre) ? 50 : 0;
-        if (MemeTexte(perdu.Lieu, trouve.Lieu)) score += 30;
-        if (perdu.Date != default && perdu.Date.Date == trouve.Date.Date) score += 20;
+        // OTP-29 : proportion de mots significatifs communs (indice de Jaccard).
+        static HashSet<string> Mots(string texte) => System.Text.RegularExpressions.Regex
+            .Matches(texte ?? "", @"[\p{L}\p{N}]+").Select(m => m.Value)
+            .Where(m => m.Length >= 3).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var a = Mots(perdu.Description);
+        var b = Mots(trouve.Description);
+        int communs = a.Count(b.Contains);
+        int total = a.Count + b.Count - communs;
+        int score = total == 0 ? 0 : 40 * communs / total;
+        if (MemeTexte(perdu.Titre, trouve.Titre)) score += 30;
+        if (MemeTexte(perdu.Lieu, trouve.Lieu)) score += 20;
+        if (perdu.Date != default && perdu.Date.Date == trouve.Date.Date) score += 10;
         return score;
+    }
+
+    /// <summary>OTP-30 : limiter les propositions aux pertes de la session courante.</summary>
+    public IEnumerable<Correspondance> SuggestionsPour(string courriel)
+    {
+        if (string.IsNullOrWhiteSpace(courriel)) yield break;
+        var pertes = objets.OfType<ObjetPerdu>().Where(p =>
+            string.Equals(p.CourrielProprietaire, courriel, StringComparison.OrdinalIgnoreCase))
+            .Select(p => p.IdObjet).ToHashSet();
+        foreach (var lien in historique.Values.OrderByDescending(c => c.Score))
+        {
+            if (pertes.Contains(lien.IdPerdu) &&
+                objets.OfType<ObjetPerdu>().Any(p => p.IdObjet == lien.IdPerdu &&
+                    p.Statut is StatutObjet.DECLARE or StatutObjet.RECLAM) &&
+                objets.OfType<ObjetTrouve>().Any(t => t.IdObjet == lien.IdTrouve &&
+                    t.Statut is StatutObjet.DECLARE or StatutObjet.RECLAM))
+                yield return lien;
+        }
     }
 
     public List<Correspondance> IdentifierCorrespondances(ObjetTrouve trouve, int? idPerdu = null)
