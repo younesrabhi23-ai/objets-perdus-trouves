@@ -21,6 +21,12 @@ internal class Program
                 Categorie = "Clés", Lieu = "Entrée", Date = new DateTime(2026, 10, 10) }
         };
 
+        if (args.Contains("--campus"))
+        {
+            Campus.Ouvrir(objets);
+            return;
+        }
+
         if (args.Contains("--recherche"))
         {
             new PageRecherche(new ControleurRecherche(objets)).LancerRecherche();
