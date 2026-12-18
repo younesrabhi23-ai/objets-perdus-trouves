@@ -59,6 +59,8 @@ namespace ObjetsPerdusTrouves
             if (string.IsNullOrWhiteSpace(motCle))
                 return new List<Objet>(baseObjets);
 
+            // Les espaces de saisie en début et fin ne font pas partie du mot-clé.
+            motCle = motCle.Trim();
             return baseObjets
                 .Where(o =>
                     (!string.IsNullOrEmpty(o.Titre) && o.Titre.Contains(motCle, StringComparison.OrdinalIgnoreCase)) ||

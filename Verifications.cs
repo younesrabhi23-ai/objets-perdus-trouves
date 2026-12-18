@@ -79,6 +79,19 @@ internal static class Verifications
     public static void Executer()
     {
         VerifierCampus();
+        var catalogue = new List<Objet>
+        {
+            new Objet { Titre = "Sac bleu", Categorie = "Sacs" },
+            new Objet { Description = "Dans un sac vert", Categorie = "Clés" },
+            new Objet { Titre = "Montre", Categorie = "Autre" }
+        };
+        var recherche = new ControleurRecherche(catalogue);
+        Verifier(recherche.Rechercher("  sAc  ").SequenceEqual(catalogue.Take(2)),
+            "espaces et casse dans le titre et la description");
+        Verifier(recherche.Rechercher("  sac ", "Clés").Single() == catalogue[1],
+            "recherche avec filtre");
+        Verifier(recherche.Rechercher("   ").SequenceEqual(catalogue), "mot-clé vide");
+        Verifier(!recherche.Rechercher("rouge").Any(), "mot-clé absent");
         var perdu = new ObjetPerdu { IdObjet = 1, Titre = "Sac", Categorie = "Sacs",
             Lieu = "Hall", CourrielProprietaire = "a@example.invalid" };
         var trouve = new ObjetTrouve { IdObjet = 2, Titre = " SAC ", Categorie = "sacs" };
