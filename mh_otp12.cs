@@ -28,15 +28,21 @@ public class Utilisateur
 
 public class ServiceRecuperation
 {
-    public bool ConfirmerRecuperation(string numeroPieceAttendu, string numeroPiecePresente,
-        ref StatutObjet statutObjet, ref StatutReclamation statutReclamation)
+    public DateTime? DerniereDateRecuperation { get; private set; }
+
+    public bool ConfirmerRecuperation(
+        string numeroPieceAttendu,
+        string numeroPiecePresente,
+        ref StatutObjet statutObjet,
+        ref StatutReclamation statutReclamation,
+        DateTime? dateRecuperation = null)
     {
         if (statutReclamation != StatutReclamation.ACCEPTEE) return false;
-        if (string.IsNullOrWhiteSpace(numeroPiecePresente) || numeroPiecePresente != numeroPieceAttendu)
-            return false;
+        if (string.IsNullOrWhiteSpace(numeroPiecePresente) || numeroPiecePresente != numeroPieceAttendu) return false;
 
         statutObjet = StatutObjet.RESTITUE;
         statutReclamation = StatutReclamation.CLOTUREE;
+        DerniereDateRecuperation = dateRecuperation ?? DateTime.UtcNow;
         return true;
     }
 }
