@@ -50,15 +50,22 @@ internal static class Verifications
 
         var boite = new BoiteTest();
         var service = new ServiceCorrespondance(objets, boite, 80);
-        Verifier(ServiceCorrespondance.CalculerScore(perdu, trouve) == 50, "dates absentes ignorées");
+        Verifier(ServiceCorrespondance.CalculerScore(perdu, trouve) == 30, "dates absentes ignorées");
         Verifier(service.IdentifierCorrespondances(trouve).Count == 0 && boite.Destinataires.Count == 0,
             "score insuffisant");
+        Verifier(ServiceCorrespondance.CalculerScore(perdu, trouve) == 30, "descriptions vides");
+        perdu.Description = autre.Description = "sac bleu cuir poche";
+        trouve.Description = "BLEU cuir poche";
         trouve.Lieu = "Hall";
+        Verifier(ServiceCorrespondance.CalculerScore(perdu, trouve) == 80, "description partielle");
+        Verifier(new ControleurRecherche(objets).Categories().Length == 2, "catégories sans doublons");
         var liens = service.IdentifierCorrespondances(trouve);
         Verifier(liens.Single().Score == 80 && boite.Destinataires.Single() == perdu.CourrielProprietaire,
             "seuil inclus et destinataire de même catégorie");
         service.IdentifierCorrespondances(trouve);
         Verifier(boite.Destinataires.Count == 1, "analyse répétée sans doublon");
+        Verifier(service.SuggestionsPour(perdu.CourrielProprietaire).Single().IdTrouve == 2 &&
+            !service.SuggestionsPour(autre.CourrielProprietaire).Any(), "suggestions personnelles");
         perdu.Statut = StatutObjet.RESTITUE;
         Verifier(service.IdentifierCorrespondances(trouve).Count == 0, "objet restitué exclu");
         autre.Categorie = "Sacs";
