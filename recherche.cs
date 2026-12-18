@@ -22,6 +22,14 @@ namespace ObjetsPerdusTrouves
     {
         public int IdObjet { get; set; }
         public Photo Photo { get; set; }
+
+        // La nature de la déclaration reste la même lorsque le statut évolue.
+        public string Nature => this switch
+        {
+            ObjetPerdu => "Perdu",
+            ObjetTrouve => "Trouvé",
+            _ => "Non précisé"
+        };
         public string Titre { get; set; }
         public string Description { get; set; }
         public string Categorie { get; set; }
@@ -34,7 +42,7 @@ namespace ObjetsPerdusTrouves
         /// </summary>
         public string ObtenirResume()
         {
-            return $"[{IdObjet}] {Titre} | Catégorie : {Categorie} | Lieu : {Lieu} | Date : {Date:yyyy-MM-dd}";
+            return $"[{IdObjet}] {Nature} | {Titre} | Catégorie : {Categorie} | Lieu : {Lieu} | Date : {Date:yyyy-MM-dd}";
         }
 
         /// <summary>
@@ -43,6 +51,7 @@ namespace ObjetsPerdusTrouves
         public string ObtenirDetails()
         {
             return $"--- Détails de l'objet #{IdObjet} ---\n" +
+                   $"Nature      : {Nature}\n" +
                    $"Titre       : {Titre}\n" +
                    $"Description : {Description}\n" +
                    $"Catégorie   : {Categorie}\n" +

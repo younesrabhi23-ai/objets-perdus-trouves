@@ -98,6 +98,11 @@ internal static class Verifications
         var autre = new ObjetPerdu { IdObjet = 3, Titre = "Sac", Categorie = "Sport",
             Lieu = "Hall", CourrielProprietaire = "b@example.invalid" };
         var objets = new List<Objet> { perdu, trouve, autre };
+        Verifier(perdu.ObtenirResume().Contains("Perdu") && trouve.ObtenirResume().Contains("Trouvé"),
+            "nature des deux sacs dans la liste");
+        Verifier(Consulter(objets, "2").Contains("Nature      : Trouvé") &&
+            Consulter(objets, "1").Contains("Nature      : Perdu"), "nature dans la fiche sélectionnée");
+        Verifier(catalogue[0].ObtenirDetails().Contains("Non précisé"), "objet générique");
         Verifier(Consulter(objets, "1").Contains("Détails de l'objet #1"), "consultation");
         Verifier(Consulter(objets, "3").Contains("Sélection invalide"), "hors catégorie");
         Verifier(Consulter(objets, "abc").Contains("Sélection invalide"), "saisie non numérique");
