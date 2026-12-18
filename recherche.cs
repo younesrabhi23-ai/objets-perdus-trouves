@@ -1,0 +1,174 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace ObjetsPerdusTrouves
+{
+    /// <summary>
+    /// Énumération des statuts possibles d'un objet déclaré.
+    /// </summary>
+    public enum StatutObjet
+    {
+        DECLARE,
+        RECLAM,
+        RESTITUE,
+        ARCHIVE
+    }
+
+    /// <summary>
+    /// Représente un objet (perdu ou trouvé) dans le système.
+    /// </summary>
+    public class Objet
+    {
+        public int IdObjet { get; set; }
+        public string Titre { get; set; }
+        public string Description { get; set; }
+        public string Categorie { get; set; }
+        public string Lieu { get; set; }
+        public DateTime Date { get; set; }
+        public StatutObjet Statut { get; set; }
+
+        /// <summary>
+        /// Retourne le résumé affiché dans la liste des résultats de recherche.
+        /// </summary>
+        public string ObtenirResume()
+        {
+            return $"[{IdObjet}] {Titre} | Catégorie : {Categorie} | Lieu : {Lieu} | Date : {Date:yyyy-MM-dd}";
+        }
+
+        /// <summary>
+        /// Retourne les détails complets d'un objet sélectionné.
+        /// </summary>
+        public string ObtenirDetails()
+        {
+            return $"--- Détails de l'objet #{IdObjet} ---\n" +
+                   $"Titre       : {Titre}\n" +
+                   $"Description : {Description}\n" +
+                   $"Catégorie   : {Categorie}\n" +
+                   $"Lieu        : {Lieu}\n" +
+                   $"Date        : {Date:yyyy-MM-dd}\n" +
+                   $"Statut      : {Statut}";
+        }
+
+        /// <summary>
+        /// Recherche les objets dont le titre ou la description contient le mot-clé.
+        /// </summary>
+        public static List<Objet> RechercherParMotCle(List<Objet> baseObjets, string motCle)
+        {
+            if (string.IsNullOrWhiteSpace(motCle))
+                return new List<Objet>(baseObjets);
+
+            return baseObjets
+                .Where(o =>
+                    (!string.IsNullOrEmpty(o.Titre) && o.Titre.Contains(motCle, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(o.Description) && o.Description.Contains(motCle, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+        }
+    }
+
+    /// <summary>
+    /// Contrôleur gérant la logique du Scénario 3 : Rechercher un objet par mot-clé.
+    /// </summary>
+    public class ControleurRecherche
+    {
+        private readonly List<Objet> _objets;
+
+        public ControleurRecherche(List<Objet> objets)
+        {
+            _objets = objets ?? new List<Objet>();
+        }
+
+        /// <summary>
+        /// Exécute la recherche par mot-clé avec un filtre optionnel par catégorie.
+        /// </summary>
+        /// <param name="motCle">Mot-clé saisi par l'étudiant.</param>
+        /// <param name="categorie">Catégorie optionnelle (null ou vide pour ne pas filtrer).</param>
+        /// <returns>Liste des objets correspondants.</returns>
+        public List<Objet> Rechercher(string motCle, string categorie = null)
+        {
+            // Étape 1 : Recherche par mot-clé
+            List<Objet> objetsTrouves = Objet.RechercherParMotCle(_objets, motCle);
+
+            // Étape 2 : Filtrage optionnel par catégorie
+            if (!string.IsNullOrWhiteSpace(categorie))
+            {
+                objetsTrouves = FiltrerParCategorie(objetsTrouves, categorie);
+            }
+
+            return objetsTrouves;
+        }
+
+        /// <summary>
+        /// Filtre une liste d'objets selon la catégorie choisie.
+        /// </summary>
+        public List<Objet> FiltrerParCategorie(List<Objet> objetsTrouves, string categorie)
+        {
+            return objetsTrouves
+                .Where(o => o.Categorie.Equals(categorie, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+
+        /// <summary>
+        /// Récupère un objet précis à partir de son identifiant pour afficher ses détails.
+        /// </summary>
+        public Objet ConsulterObjet(int idObjet)
+        {
+            return _objets.FirstOrDefault(o => o.IdObjet == idObjet);
+        }
+    }
+
+    /// <summary>
+    /// Interface console simulée correspondant à PageRecherche du diagramme de séquence.
+    /// </summary>
+    public class PageRecherche
+    {
+        private readonly ControleurRecherche _controleur;
+
+        public PageRecherche(ControleurRecherche controleur)
+        {
+            _controleur = controleur;
+        }
+
+        /// <summary>
+        /// Lance le déroulement complet du Scénario 3.
+        /// </summary>
+        public void LancerRecherche()
+        {
+            Console.Write("Entrez un mot-clé : ");
+            string motCle = Console.ReadLine();
+
+            Console.Write("Entrez une catégorie (optionnel, Entrée pour ignorer) : ");
+            string categorie = Console.ReadLine();
+
+            List<Objet> resultats = _controleur.Rechercher(motCle, categorie);
+
+            if (resultats.Count == 0)
+            {
+                Console.WriteLine("Aucun objet trouvé");
+                return;
+            }
+
+            Console.WriteLine("\nRésultats :");
+            foreach (var obj in resultats)
+            {
+                Console.WriteLine(obj.ObtenirResume());
+            }
+
+            // Consultation optionnelle des détails d'un objet sélectionné
+            Console.Write("\nEntrez l'ID d'un objet pour voir ses détails (ou Entrée pour quitter) : ");
+            string saisieId = Console.ReadLine();
+            if (int.TryParse(saisieId, out int idSelectionne))
+            {
+                Objet detail = _controleur.ConsulterObjet(idSelectionne);
+                if (detail != null)
+                {
+                    Console.WriteLine("\n" + detail.ObtenirDetails());
+                }
+                else
+                {
+                    Console.WriteLine("Objet introuvable.");
+                }
+            }
+        }
+    }
+}
