@@ -21,6 +21,7 @@ namespace ObjetsPerdusTrouves
     public class Objet
     {
         public int IdObjet { get; set; }
+        public Photo Photo { get; set; }
         public string Titre { get; set; }
         public string Description { get; set; }
         public string Categorie { get; set; }

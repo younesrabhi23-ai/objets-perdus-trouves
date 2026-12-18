@@ -111,13 +111,14 @@ public class ServiceCorrespondance
         }
     }
 
-    public List<Correspondance> IdentifierCorrespondances(ObjetTrouve trouve)
+    public List<Correspondance> IdentifierCorrespondances(ObjetTrouve trouve, int? idPerdu = null)
     {
         var resultats = new List<Correspondance>();
         if (trouve.Statut is StatutObjet.RESTITUE or StatutObjet.ARCHIVE) return resultats;
 
         foreach (var perdu in ObjetPerdu.ListerNonResolus(objets, trouve.Categorie))
         {
+            if (idPerdu.HasValue && perdu.IdObjet != idPerdu.Value) continue;
             int score = CalculerScore(perdu, trouve);
             if (score < seuil) continue;
 

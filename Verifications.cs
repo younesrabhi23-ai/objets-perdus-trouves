@@ -35,8 +35,50 @@ internal static class Verifications
         finally { Console.SetIn(entree); Console.SetOut(sortie); }
     }
 
+    private static void VerifierCampus()
+    {
+        var mail = new BoiteTest();
+        var objets = new List<Objet>();
+        var service = new ServiceCorrespondance(objets, mail);
+        var formulaire = new ControleurDeclaration(objets, service);
+        var personne = new Etudiant(101, "a@example.invalid", "DEMO-101");
+        var compte = new Utilisateur(personne.Courriel, "essai");
+        Verifier(!compte.SeConnecter("x") && compte.SeConnecter("essai") && compte.NbEchecs == 0, "connexion");
+        for (int i = 0; i < 3; i++) compte.SeConnecter("x");
+        Verifier(compte.EstBloque && !compte.SeConnecter("essai"), "blocage après trois échecs");
+
+        var donnees = new DonneesDeclaration("Clé", "Porte-clés vert", "Clés", "Hall", DateTime.Today);
+        try { formulaire.Declarer(donnees with { Lieu = "" }, true, personne.Courriel); }
+        catch (ArgumentException) { }
+        Verifier(objets.Count == 0, "déclaration invalide sans enregistrement");
+        var trouve = formulaire.Declarer(donnees, false, personne.Courriel);
+        Verifier(trouve.Objet is ObjetTrouve && trouve.Suggestions.Count == 0, "découverte sans suggestion");
+        var photo = new Photo("test.png", [1, 2]);
+        var perte = formulaire.Declarer(donnees with { Photo = photo }, true, personne.Courriel);
+        Verifier(perte.Objet.Photo == photo && perte.Suggestions.Single().Score == 100, "photo et suggestion immédiate");
+        var bureau = new Bureau(objets, [personne], mail);
+        Verifier(!bureau.Reclamer(101, 2, "preuve").Succes, "un objet perdu ne peut pas être réclamé");
+        Verifier(!bureau.Reclamer(101, 1, " ").Succes, "preuve obligatoire");
+        var rec = bureau.Reclamer(101, 1, "vert").Reclamation;
+        Verifier(!bureau.Reclamer(101, 1, "vert").Succes, "doublon rejeté");
+        Verifier(bureau.Verifier(rec.IdReclamation, false, "incomplet").Contains("incomplet") &&
+            mail.Destinataires.Count == 2, "motif de refus et notification");
+        rec = bureau.Reclamer(101, 1, "porte-clés vert").Reclamation;
+        bureau.Verifier(rec.IdReclamation, true);
+        Verifier(bureau.Acceptees(101).Single() == rec && mail.Destinataires.Count == 3, "acceptation et notification");
+        Verifier(!bureau.Acceptees(102).Any(), "autre matricule");
+        bureau.Remettre(101, rec.IdReclamation, "erreur", "agent");
+        Verifier(bureau.Historique.Count == 0 && rec.Statut == StatutReclamation.ACCEPTEE, "pièce non conforme");
+        bureau.Remettre(101, rec.IdReclamation, "DEMO-101", "agent");
+        Verifier(trouve.Objet.Statut == StatutObjet.RESTITUE && rec.Statut == StatutReclamation.CLOTUREE &&
+            !service.SuggestionsPour(personne.Courriel).Any(), "restitution et clôture");
+        bureau.Remettre(101, rec.IdReclamation, "DEMO-101", "agent");
+        Verifier(bureau.Historique.Count == 1 && !bureau.Reclamer(101, 1, "vert").Succes, "remise unique");
+    }
+
     public static void Executer()
     {
+        VerifierCampus();
         var perdu = new ObjetPerdu { IdObjet = 1, Titre = "Sac", Categorie = "Sacs",
             Lieu = "Hall", CourrielProprietaire = "a@example.invalid" };
         var trouve = new ObjetTrouve { IdObjet = 2, Titre = " SAC ", Categorie = "sacs" };

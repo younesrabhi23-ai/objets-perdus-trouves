@@ -64,6 +64,9 @@ namespace ObjetsPerdusTrouves
         private readonly List<Reclamation> _reclamations = new List<Reclamation>();
         private int _prochainId = 1;
 
+        public IEnumerable<Reclamation> ParEtudiant(int matricule) =>
+            _reclamations.Where(r => r.IdEtudiant == matricule);
+
         public bool VerifierDoublon(int idEtudiant, int idObjetTrouve)
         {
             return _reclamations.Exists(r =>
@@ -76,6 +79,11 @@ namespace ObjetsPerdusTrouves
         public (bool Succes, string Message, Reclamation Reclamation) SoumettreReclamation(
             int idEtudiant, int idObjetTrouve, string preuve)
         {
+            if (string.IsNullOrWhiteSpace(preuve))
+                return (false, "Preuve obligatoire", null);
+            if (_reclamations.Any(r => r.IdObjetTrouve == idObjetTrouve &&
+                r.Statut is StatutReclamation.ACCEPTEE or StatutReclamation.CLOTUREE))
+                return (false, "Objet indisponible", null);
             if (VerifierDoublon(idEtudiant, idObjetTrouve))
             {
                 return (false, "Réclamation déjà soumise", null);
@@ -99,6 +107,11 @@ namespace ObjetsPerdusTrouves
                 return "Réclamation introuvable.";
             }
 
+            if (rec.Statut != StatutReclamation.EN_ATTENTE)
+                return "Réclamation déjà traitée";
+            if (identiteConfirmee && _reclamations.Any(r => r.IdObjetTrouve == rec.IdObjetTrouve &&
+                r.Statut is StatutReclamation.ACCEPTEE or StatutReclamation.CLOTUREE))
+                return "Objet indisponible";
             if (identiteConfirmee)
             {
                 rec.Accepter();

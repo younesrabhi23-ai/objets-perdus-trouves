@@ -1,6 +1,6 @@
+namespace ObjetsPerdusTrouves;
+
 // MH — Ticket OTP-12 : Scénarios 1 (Authentification) et 6 (Récupération)
-public enum StatutObjet { DECLARE, RECLAM, RESTITUE, ARCHIVE }
-public enum StatutReclamation { EN_ATTENTE, ACCEPTEE, REFUSEE, ANNULEE, CLOTUREE }
 
 public class Utilisateur
 {
