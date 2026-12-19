@@ -188,7 +188,7 @@ namespace ObjetsPerdusTrouves
 
             Objet detail = _controleur.ConsulterObjet(idSelectionne);
             Console.WriteLine(detail?.ObtenirDetails() ?? "Objet introuvable.");
-        // Scénario 3 : affichage explicite si aucun objet ne correspond
+        // Scénario 3 : si l'objet sélectionné n'est plus retrouvé, afficher un message d'erreur explicite
         }
     }
 }
