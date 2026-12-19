@@ -79,12 +79,30 @@ internal static class Verifications
     public static void Executer()
     {
         VerifierCampus();
+        var catalogue = new List<Objet>
+        {
+            new Objet { Titre = "Sac bleu", Categorie = "Sacs" },
+            new Objet { Description = "Dans un sac vert", Categorie = "Clés" },
+            new Objet { Titre = "Montre", Categorie = "Autre" }
+        };
+        var recherche = new ControleurRecherche(catalogue);
+        Verifier(recherche.Rechercher("  sAc  ").SequenceEqual(catalogue.Take(2)),
+            "espaces et casse dans le titre et la description");
+        Verifier(recherche.Rechercher("  sac ", "Clés").Single() == catalogue[1],
+            "recherche avec filtre");
+        Verifier(recherche.Rechercher("   ").SequenceEqual(catalogue), "mot-clé vide");
+        Verifier(!recherche.Rechercher("rouge").Any(), "mot-clé absent");
         var perdu = new ObjetPerdu { IdObjet = 1, Titre = "Sac", Categorie = "Sacs",
             Lieu = "Hall", CourrielProprietaire = "a@example.invalid" };
         var trouve = new ObjetTrouve { IdObjet = 2, Titre = " SAC ", Categorie = "sacs" };
         var autre = new ObjetPerdu { IdObjet = 3, Titre = "Sac", Categorie = "Sport",
             Lieu = "Hall", CourrielProprietaire = "b@example.invalid" };
         var objets = new List<Objet> { perdu, trouve, autre };
+        Verifier(perdu.ObtenirResume().Contains("Perdu") && trouve.ObtenirResume().Contains("Trouvé"),
+            "nature des deux sacs dans la liste");
+        Verifier(Consulter(objets, "2").Contains("Nature      : Trouvé") &&
+            Consulter(objets, "1").Contains("Nature      : Perdu"), "nature dans la fiche sélectionnée");
+        Verifier(catalogue[0].ObtenirDetails().Contains("Non précisé"), "objet générique");
         Verifier(Consulter(objets, "1").Contains("Détails de l'objet #1"), "consultation");
         Verifier(Consulter(objets, "3").Contains("Sélection invalide"), "hors catégorie");
         Verifier(Consulter(objets, "abc").Contains("Sélection invalide"), "saisie non numérique");

@@ -19,12 +19,12 @@ Le clonage ouvre la branche `main`. Pour lancer le parcours étudiant et agent, 
 | --- | --- |
 | `dotnet run` | Le sac bleu obtient 90/100 et déclenche un courriel simulé. La clé ne donne aucune correspondance. |
 | `dotnet run -- --recherche` | Saisir `sac`, puis `Sacs`, puis `2` pour afficher les détails du sac trouvé. |
-| `dotnet run -- --test` | Les 30 contrôles affichent OK. Une erreur interrompt le programme. |
+| `dotnet run -- --test` | Les 37 contrôles affichent OK. Une erreur interrompt le programme. |
 
 ## Fonctionnalités et scénarios UML
 
 - **Authentification et récupération** — `mh_otp12.cs` contient la logique de connexion, de blocage et de confirmation de la remise.
-- **Recherche et consultation** — `recherche.cs` recherche dans les titres et descriptions, propose un menu de catégories, filtre les résultats et affiche les résumés. La sélection facultative doit appartenir aux résultats affichés (scénario 3, OTP-8).
+- **Recherche et consultation** — `recherche.cs` recherche dans les titres et descriptions en ignorant les espaces autour du mot-clé, propose un menu de catégories, filtre les résultats et affiche les résumés. Le résumé et la fiche distinguent les objets perdus des objets trouvés. La sélection facultative doit appartenir aux résultats affichés (scénario 3, OTP-8).
 - **Correspondances** — `correspondance.cs` compare un objet trouvé aux pertes de même catégorie encore déclarées ou en réclamation. Le tableau de bord classe les résultats par score décroissant (scénario 4, OTP-9).
 - **Réclamations** — `reclamation.cs` traite la soumission, les doublons et la vérification de l’identité.
 
@@ -44,7 +44,7 @@ Lancer `dotnet run -- --campus` et garder le programme ouvert entre les deux con
 
 ## Base de données et tests
 
-Le fichier `schema.sql` définit la structure SQLite proposée pour OTP-40. L’exécuter dans une base vide avec SQLite ou lancer `python test_schema.py` avec Python 3 pour vérifier sept contraintes en mémoire. La console C# reste indépendante de SQLite. Les 30 contrôles de `Verifications.cs` couvrent notamment le rejet des doublons, le refus motivé, les notifications et la remise unique (OTP-42).
+Le fichier `schema.sql` définit la structure SQLite proposée pour OTP-40. L’exécuter dans une base vide avec SQLite ou lancer `python test_schema.py` avec Python 3 pour vérifier sept contraintes en mémoire. La console C# reste indépendante de SQLite. Les 37 contrôles de `Verifications.cs` couvrent notamment le rejet des doublons, le refus motivé, les notifications et la remise unique (OTP-42).
 
 ## Calcul et notification
 
